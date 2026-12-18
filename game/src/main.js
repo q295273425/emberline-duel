@@ -9,6 +9,10 @@
   var rng = L.mulberry(shot ? 20261218 : (Date.now() % 2147483647));
 
   var S = null; // game state
+  function storedBest() {
+    try { return Number(localStorage.getItem('emberline-best') || 0); }
+    catch (e) { return 0; }
+  }
   var muted = false;
   var busy = false;
 
@@ -132,7 +136,7 @@
     S = {
       duel: 0, score: 0, playerHp: 56, playerMaxHp: 56,
       deckIds: L.START_DECK.slice(), bonusesEarned: 0, turns: 0,
-      best: Number(localStorage.getItem('emberline-best') || 0)
+      best: storedBest()
     };
     startDuel(0);
   }
@@ -352,7 +356,7 @@
       S.foeDiscard.push(S.foeHand.splice(i, 1)[0]);
     });
     S.queue = [];
-    draw(S, 'hand', 'deck', 'discard', 5 - S.hand.length + r.player.draw);
+    draw(S, 'hand', 'deck', 'discard', 5 - S.hand.length + r.player.draw + (hold ? 1 : 0));
     while (S.hand.length > 7) S.discard.push(S.hand.pop());
     draw(S, 'foeHand', 'foeDeck', 'foeDiscard', 5 - S.foeHand.length);
     S.turn++;
@@ -383,11 +387,13 @@
         S.playerHp + ' / ' + S.playerMaxHp + '). Score ' + S.score +
         '.<br>Take one card into your deck for the next duel:</div>' +
       '<div class="reward-row" id="reward-row"></div>' +
-      '<div class="keys">The next foe has read every line you played. Change your shape.</div>');
+      '<div class="keys">Click a card, or press 1-3. The next foe has read every line you played.</div>');
     var row = $('reward-row');
+    S.rewardPicks = picks;
     picks.forEach(function (id) {
       var el = cardEl(L.BY_ID[id], {});
       el.onclick = function () {
+        S.rewardPicks = null;
         S.deckIds.push(id); sfx.bonus(); hideOverlay(); startDuel(S.duel + 1);
       };
       row.appendChild(el);
@@ -503,17 +509,20 @@
       S.hand = ['spark', 'flare', 'pyre', 'briar', 'comet', 'spring'];
       S.foeHand = ['splash', 'wave', 'mist', 'leviathan', 'current'];
       S.intentSuit = 'tide'; S.queue = [0, 1];
+      S.deck = S.deck.slice(0, 9); S.discard = ['cinder', 'mist', 'sap'];
       log('Your line is rising: Spark Dart \u2192 Flare Lance \u2192 ?  ' +
         'Lead Ember is read by Tide — finish the shape or change the lead.');
       render(); return;
     }
     if (shot === 'win') {
       S.duel = 4; S.score = 4860; S.bonusesEarned = 17; S.playerHp = 23;
-      S.foeHp = 0; S.foeMaxHp = L.FOES[4].hp; runWon(); return;
+      S.foeHp = 0; S.foeMaxHp = L.FOES[4].hp; S.turn = 6; runWon();
+      log('Aurora bows. The final line still glows over the table.'); return;
     }
     if (shot === 'loss') {
       S.duel = 3; S.score = 2180; S.bonusesEarned = 8; S.playerHp = 0; S.foeHp = 18; S.foeMaxHp = L.FOES[3].hp;
-      runLost(); return;
+      S.turn = 4; runLost();
+      log('The Pyre Twins read your last line and answer it in full.'); return;
     }
     titleScreen();
   }
@@ -526,11 +535,22 @@
     muted = !muted;
     $('mute').textContent = muted ? 'SOUND OFF' : 'SOUND ON';
   };
-  $('help-btn').onclick = helpScreen;
+  $('help-btn').onclick = function () {
+    if (!$('overlay').classList.contains('show')) helpScreen();
+  };
   document.addEventListener('keydown', function (e) {
     if (e.key === 'm' || e.key === 'M') { $('mute').click(); return; }
-    if (e.key === 'h' || e.key === 'H') { helpScreen(); return; }
+    if (e.key === 'h' || e.key === 'H') {
+      if (!$('overlay').classList.contains('show')) helpScreen();
+      return;
+    }
     if ($('overlay').classList.contains('show')) {
+      if (S && S.rewardPicks && e.key >= '1' && e.key <= '3') {
+        var cards = document.querySelectorAll('#reward-row .card');
+        var pick = cards[Number(e.key) - 1];
+        if (pick) pick.click();
+        return;
+      }
       if (e.key === 'Enter') {
         var b = $('start') || $('again') || $('close-help');
         if (b) b.click();

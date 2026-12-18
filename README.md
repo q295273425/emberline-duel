@@ -9,7 +9,7 @@ intent strikes first. Both hands lie face up on a lantern-lit sky-table,
 and every foe reads the line you played last turn and answers it — so a
 shape that won once gets countered, and you must keep rewriting your line.
 
-- **Five sky duelists**, each tougher, richer in energy and smarter:
+- **Five sky duelists**, each tougher and smarter, some richer in energy:
   Pip the Lantern-Keeper, Sister Briar, Captain Undertow, the Pyre Twins
   and Aurora, Last Duelist. Their AI picks the best legal line it can
   afford, counters your previous lead suit, turtles when hurt and takes

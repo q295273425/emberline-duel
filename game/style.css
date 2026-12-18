@@ -126,7 +126,7 @@ h1.title{font-size:96px;letter-spacing:6px;line-height:1.02;color:#fff;
 h1.title .ember{color:#ffb35c}
 .tagline{font-size:23px;font-style:italic;color:#ffe9b8;margin-top:6px}
 .fan{display:flex;justify-content:center;gap:0;margin:20px 0 6px}
-.fan .card{margin:0 -14px}
+.fan .card{margin:0 -7px}
 .fan .card:nth-child(1){transform:rotate(-11deg) translateY(14px)}
 .fan .card:nth-child(2){transform:rotate(-4deg);z-index:2}
 .fan .card:nth-child(3){transform:rotate(3deg);z-index:3}
