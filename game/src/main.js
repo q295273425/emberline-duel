@@ -154,8 +154,14 @@
       sky[1] + '"/><stop offset="1" stop-color="' + sky[2] + '"/></linearGradient></defs>' +
       '<rect width="100" height="68" fill="url(#sky-' + card.suit + ')"/>' + dots +
       '<circle cx="' + (18 + seed % 64) + '" cy="14" r="8" fill="#fff8dc" opacity=".9"/>' +
+      '<text x="86" y="30" font-size="30" fill="#ffffff" opacity=".28" ' +
+        'text-anchor="middle">' + L.SUITS[card.suit].glyph + '</text>' +
+      '<path d="M0 ' + (hill - 8) + ' L30 ' + (hill - 20) + ' L58 ' + (hill - 8) +
+        ' L82 ' + (hill - 18) + ' L100 ' + (hill - 9) +
+        ' V68 H0 Z" fill="rgba(255,255,255,.20)"/>' +
       '<path d="M0 ' + hill + ' L26 ' + (hill - 13) + ' L48 ' + hill + ' L72 ' +
         (hill - 16) + ' L100 ' + hill + ' V68 H0 Z" fill="rgba(8,10,34,.42)"/>' +
+      '<circle cx="50" cy="34" r="27" fill="#fff3cf" opacity=".34"/>' +
       '<path d="' + EMBLEM[card.id] + '" fill="#fff6da" stroke="rgba(40,20,0,.55)" ' +
         'stroke-width="1.6" style="filter:drop-shadow(0 2px 3px rgba(0,0,0,.5))"/>' +
       '<path d="M0 62 C24 54 38 64 56 58 C74 52 88 60 100 56 V68 H0 Z" fill="rgba(5,6,24,.72)"/>' +
@@ -506,14 +512,24 @@
       '<div class="end-stat"><div class="v">' + (S.bestChain || 0) + ' / 3</div><div class="k">BEST MOMENTUM</div></div>' +
       '<div class="end-stat"><div class="v">' + S.best + '</div><div class="k">BEST SCORE</div></div></div>';
   }
+  function endLadder(felledAt) {
+    return '<div class="end-ladder">' + L.FOES.map(function (f, i) {
+      var cls = i === felledAt ? 'felled' : (i < S.duel || felledAt < 0)
+        ? 'beaten' : 'waiting';
+      var mark = cls === 'beaten' ? '&#10003; ' : cls === 'felled' ? '&#10007; ' : '';
+      return '<span class="rung ' + cls + '">' + mark +
+        f.name.split(',')[0] + '</span>';
+    }).join('<span class="rung-arrow">&#8594;</span>') + '</div>';
+  }
   function runWon() {
     sfx.win();
     showOverlay(
+      '<div class="rays"></div>' +
       '<div class="kicker">&#9733; ALL FIVE DUELISTS BEATEN &#9733;</div>' +
       '<h1 class="title victory-title">VICTORY</h1>' +
       '<div class="fan fan-small" id="win-fan"></div>' +
       '<div class="tagline">Aurora lowers her lantern. The sky writes your line in light:<br>' +
-      'order, read and answered, all the way up.</div>' + endStats() +
+      'order, read and answered, all the way up.</div>' + endLadder(-1) + endStats() +
       '<button class="big-btn" id="again">DUEL AGAIN</button>' +
       '<div class="keys">Enter — play again &middot; M — mute</div>');
     $('again').onclick = function () { hideOverlay(); newRun(); };
@@ -526,13 +542,14 @@
   function runLost() {
     sfx.lose();
     showOverlay(
+      '<div class="rays cool"></div>' +
       '<div class="kicker">YOUR LIFE REACHES ZERO IN ' +
         L.FOES[S.duel].title.toUpperCase() + '</div>' +
       '<h1 class="title defeat-title">DEFEAT</h1>' +
       '<div class="broken-line"><span>1</span><i></i><span>2</span><i class="snapped"></i><span class="dim">3</span></div>' +
       '<div class="tagline">' + L.FOES[S.duel].name +
       ' read your line one turn too well.<br>Change the shape — rising, falling, flush — and the sky answers differently.</div>' +
-      endStats() +
+      endLadder(S.duel) + endStats() +
       '<button class="big-btn" id="again">TRY THE LINE AGAIN</button>' +
       '<div class="keys">Enter — play again &middot; M — mute</div>');
     $('again').onclick = function () { hideOverlay(); newRun(); };
@@ -561,13 +578,15 @@
           (i + 1) + ' &middot; ' + f.name.split(',')[0] + '</span>';
       }).join('<span class="rung-arrow">&#8594;</span>') + '</div>' +
       '<div class="features">' +
-      '<div class="feature"><b>SHAPE THE LINE</b><br>Rising costs 1-2-3, a falling ' +
-      'guard wall, a one-suit flush, three skies — the order you click is the combo.</div>' +
-      '<div class="feature"><b>READ THE INTENT</b><br>Both hands lie face up and the ' +
-      'foe telegraphs its lead suit. Beat it with yours for First Strike.</div>' +
-      '<div class="feature"><b>CHAIN THE MOMENTUM</b><br>Bonus lines back to back ' +
-      'build Momentum (+2 attack a stack, max 3) — but foes counter your last ' +
-      'line, so never repeat a shape. Draft a card after each win.</div>' +
+      '<div class="feature"><span class="fic">&#8599; 1-2-3</span>' +
+      '<b>SHAPE THE LINE</b><br>Rising costs, a falling guard wall, a one-suit ' +
+      'flush, three skies — the order you click is the combo.</div>' +
+      '<div class="feature"><span class="fic">&#128065; &#9876;</span>' +
+      '<b>READ THE INTENT</b><br>Both hands face up; the foe telegraphs its ' +
+      'lead suit. Beat it with yours for First Strike.</div>' +
+      '<div class="feature"><span class="fic">&#9670;&#9670;&#9670;</span>' +
+      '<b>CHAIN THE MOMENTUM</b><br>Bonus lines back to back build Momentum ' +
+      '(+2 attack a stack) — but foes counter your last line. Draft after each win.</div>' +
       '</div>' +
       '<button class="big-btn" id="start">BEGIN THE DUELS</button>' +
       '<div class="keys">Mouse or keys 1-7 queue cards &middot; Enter releases the line ' +
@@ -615,7 +634,7 @@
       startDuel(2);
       S.playerHp = 31; S.foeHp = 27; S.turn = 2; S.momentum = 2; S.bestChain = 2;
       S.hand = ['thornprick', 'vine', 'grove', 'comet', 'spring', 'emberfox'];
-      S.foeHand = ['splash', 'wave', 'mist', 'leviathan', 'current'];
+      S.foeHand = ['splash', 'briar', 'pyre', 'leviathan', 'current'];
       S.intentSuit = 'tide'; S.queue = [0, 1, 2];
       S.deck = S.deck.slice(0, 9); S.discard = ['cinder', 'mist', 'sap'];
       log('Rising Thorn Flush leads into Tide: First Strike + Momentum x2. ' +

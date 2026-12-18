@@ -229,3 +229,83 @@ h1.defeat-title{color:#dfe7ff;text-shadow:0 0 34px rgba(120,150,255,.6),0 4px 0 
 #preview-body .totals{font-size:16px;white-space:nowrap}
 .fan-small{margin:6px 0 18px}
 .hpbar span{text-shadow:0 1px 3px #000,0 0 6px rgba(0,0,0,.75)}
+
+/* ---------- final iteration: first-glance scene ---------- */
+/* A painted night behind every overlay: aurora ribbons, a low moon,
+   drifting embers and the dark rim of the sky-table isles. */
+#overlay{background:
+  radial-gradient(circle at 88% 10%,rgba(255,243,207,.95) 0 34px,
+    rgba(255,230,170,.38) 58px,rgba(255,230,170,0) 150px),
+  radial-gradient(circle at 6% 22%,rgba(255,190,90,.9) 0 3px,transparent 7px),
+  radial-gradient(circle at 14% 66%,rgba(255,170,80,.85) 0 2.6px,transparent 6px),
+  radial-gradient(circle at 93% 58%,rgba(255,190,90,.9) 0 3px,transparent 7px),
+  radial-gradient(circle at 82% 84%,rgba(255,170,80,.8) 0 2.4px,transparent 6px),
+  radial-gradient(circle at 30% 10%,rgba(255,240,200,.8) 0 1.8px,transparent 4px),
+  radial-gradient(circle at 58% 6%,rgba(200,230,255,.8) 0 1.8px,transparent 4px),
+  radial-gradient(circle at 44% 92%,rgba(255,200,110,.75) 0 2.2px,transparent 5px),
+  linear-gradient(112deg,transparent 8%,rgba(64,255,170,.20) 26%,
+    rgba(64,255,170,0) 44%),
+  linear-gradient(98deg,transparent 34%,rgba(76,195,255,.17) 54%,
+    rgba(76,195,255,0) 72%),
+  linear-gradient(124deg,transparent 52%,rgba(255,160,80,.15) 72%,
+    rgba(255,160,80,0) 90%),
+  radial-gradient(ellipse 62% 26% at 8% 112%,rgba(6,10,30,.96) 62%,transparent 63%),
+  radial-gradient(ellipse 66% 28% at 94% 114%,rgba(6,10,30,.96) 62%,transparent 63%),
+  radial-gradient(ellipse 90% 82% at 50% 38%,rgba(34,48,112,.97),rgba(3,5,18,.995))}
+.panel{position:relative}
+/* The glowing emberline itself, arcing behind the title fan. */
+.fan{position:relative}
+.fan::before{content:"";position:absolute;left:6%;right:6%;top:44%;height:90px;
+  border-top:4px dashed rgba(255,190,80,.85);border-radius:50%;
+  filter:drop-shadow(0 0 10px rgba(255,150,50,.9));z-index:0}
+.fan .card{z-index:1}
+#fan .card{width:136px;height:192px}
+#fan .card .art{height:74px}
+.feature{font-size:15.5px}
+.feature .fic{display:block;font-size:30px;line-height:1;margin-bottom:5px;
+  text-shadow:0 0 14px currentColor}
+.feature:nth-child(1) .fic{color:#7ee787}
+.feature:nth-child(2) .fic{color:#6fd3ff}
+.feature:nth-child(3) .fic{color:#ffb35c}
+.rung{font-size:13.5px;padding:5px 14px;background:rgba(10,16,40,.92)}
+/* Table: a teal felt oval under the line, deeper card shadows,
+   and life totals on a dark pill so they read at thumbnail size. */
+#app{background:
+  radial-gradient(ellipse 58% 34% at 42% 57%,rgba(24,96,84,.55),
+    rgba(16,60,64,.28) 62%,transparent 78%),
+  radial-gradient(ellipse 90% 62% at 50% 58%,rgba(38,52,96,.55),
+    rgba(5,8,24,.25) 70%,transparent)}
+.card{box-shadow:0 12px 26px rgba(0,0,0,.65)}
+.hpbar span{color:#fff}
+.hpbar span::before{content:"";position:absolute;inset:2px 26%;
+  background:rgba(4,6,20,.55);border-radius:10px;z-index:-1}
+.hpbar{isolation:isolate}
+#intent-suit{font-size:52px}
+#preview{border-color:#ffd75e;box-shadow:0 0 22px rgba(255,190,60,.28)}
+.ctl.primary{font-size:17.5px}
+/* End screens: rays, a beaten-foe ladder, bigger keepsake cards. */
+.rays{position:absolute;left:50%;top:44%;width:900px;height:900px;
+  transform:translate(-50%,-50%);pointer-events:none;opacity:.5;
+  background:repeating-conic-gradient(from 0deg,
+    rgba(255,200,90,.13) 0 7deg,transparent 7deg 16deg);
+  -webkit-mask-image:radial-gradient(circle,#000 0 42%,transparent 68%);
+  mask-image:radial-gradient(circle,#000 0 42%,transparent 68%)}
+.rays.cool{background:repeating-conic-gradient(from 0deg,
+  rgba(140,170,255,.10) 0 7deg,transparent 7deg 16deg)}
+.end-ladder{display:flex;gap:7px;justify-content:center;margin:14px 0 4px;flex-wrap:wrap}
+.end-ladder .rung.beaten{border-color:#57c84e;color:#c9ffd0}
+.end-ladder .rung.felled{border-color:#ff6a4c;color:#ffd9d0}
+.end-ladder .rung.waiting{opacity:.45}
+.fan-small .card{width:112px;height:164px}
+.fan-small .card .art{height:58px}
+h1.title{font-size:84px;white-space:nowrap}
+#fan .card{width:128px;height:182px}
+#fan .card .art{height:68px}
+.fan{margin:10px 0 0}
+.ladder{margin-top:22px}
+.features{margin:10px 0 14px}
+.feature{padding:10px 16px}
+.hpbar span::before{inset:2px 7%}
+.hpbar span{z-index:1}
+.fan-small{margin-bottom:30px}
+.ctl.primary{font-size:16px}
