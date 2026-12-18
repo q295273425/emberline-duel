@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Emberline Duel — order is your weapon</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="sky" width="1280" height="720" aria-hidden="true"></canvas>
+<div id="app">
+  <header id="hud">
+    <div class="brand"><span class="brand-mark">&#10038;</span> EMBERLINE DUEL</div>
+    <div id="duel-label">Duel 1 of 5</div>
+    <div class="hud-stat">SCORE <b id="score">0</b></div>
+    <div class="hud-stat">BEST <b id="best">0</b></div>
+    <button id="mute" class="ghost" title="Mute (M)">SOUND ON</button>
+    <button id="help-btn" class="ghost" title="How to play (H)">HOW TO PLAY</button>
+  </header>
+
+  <section id="foe-zone">
+    <div id="foe-portrait"><div id="foe-face">&#10038;</div></div>
+    <div id="foe-info">
+      <div id="foe-name">Pip the Lantern-Keeper</div>
+      <div id="foe-title">Duel 1 &middot; First Light</div>
+      <div class="hpbar foe"><div id="foe-hpfill"></div><span id="foe-hptext">26 / 26</span></div>
+      <div id="foe-taunt">&ldquo;Mind the order you light them in.&rdquo;</div>
+    </div>
+    <div id="foe-hand" aria-label="Opponent hand, face up"></div>
+    <div id="intent">
+      <div class="intent-label">FOE INTENT<br>leads with</div>
+      <div id="intent-suit">&#9650;</div>
+      <div id="intent-name">EMBER</div>
+      <div class="intent-hint" id="intent-hint">Lead TIDE to strike first</div>
+    </div>
+  </section>
+
+  <section id="mid">
+    <div id="queue-wrap">
+      <div class="queue-label">YOUR LINE &mdash; click cards in the order they strike</div>
+      <div id="queue"></div>
+    </div>
+    <div id="preview">
+      <div id="preview-title">LINE PREVIEW</div>
+      <div id="preview-body">Queue up to 3 cards.<br>Rising costs, one suit, or a<br>lead suit that beats the intent<br>all pay bonuses.</div>
+      <div id="energy">ENERGY <span id="energy-pips"></span> <b id="energy-text">3</b></div>
+      <div id="turn-label">Turn 1</div>
+    </div>
+    <div id="player-info">
+      <div id="player-name">You, the Line-Writer</div>
+      <div class="hpbar player"><div id="player-hpfill"></div><span id="player-hptext">40 / 40</span></div>
+      <div id="player-meta">Deck <b id="deck-count">13</b> &middot; Discard <b id="discard-count">0</b></div>
+      <div id="streak">No line bonuses yet</div>
+    </div>
+  </section>
+
+  <section id="hand-zone">
+    <div id="hand" aria-label="Your hand"></div>
+    <div id="controls">
+      <button id="undo" class="ctl">UNDO<br><small>Backspace</small></button>
+      <button id="resolve" class="ctl primary">RELEASE THE LINE<br><small>Enter</small></button>
+      <button id="pass" class="ctl">HOLD<br><small>draw 1, guard +3</small></button>
+    </div>
+  </section>
+  <div id="log" aria-live="polite"></div>
+</div>
+
+<div id="overlay"></div>
+<div id="floaters"></div>
+
+<script src="src/logic.js"></script>
+<script src="src/main.js"></script>
+</body>
+</html>
