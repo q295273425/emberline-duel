@@ -106,24 +106,87 @@
     tide: 'linear-gradient(160deg,#6fd3ff,#1565c0 70%)',
     star: 'linear-gradient(160deg,#ffe082,#b8860b 70%)'
   };
+  var SUIT_SKY = { ember: ['#ffd9a0', '#e05e1a', '#5e1a08'],
+                   thorn: ['#e6ffd0', '#4caf50', '#123d1e'],
+                   tide:  ['#d6f3ff', '#1e88c7', '#0a2a5e'],
+                   star:  ['#fff3cf', '#d99a16', '#3a2408'] };
+  // One hand-drawn emblem per card, so no two faces share a picture:
+  // fox, titan-tree, leviathan, nova-bloom, lantern and friends.
+  var EMBLEM = {
+    spark: 'M50 8 L58 30 L74 24 L62 40 L70 54 L50 44 L30 54 L38 40 L26 24 L42 30 Z',
+    cinder: 'M50 6 L78 16 V36 C78 50 66 58 50 62 C34 58 22 50 22 36 V16 Z M50 18 L64 24 V36 C64 45 58 50 50 53 C42 50 36 45 36 36 V24 Z',
+    flare: 'M22 56 L70 10 L78 4 L76 16 L34 58 L18 62 Z M62 30 L82 22 L72 40 Z',
+    pyre: 'M50 2 C58 16 74 22 72 40 C70 54 60 62 50 62 C40 62 30 54 28 40 C27 30 34 24 38 14 C42 22 46 24 46 16 C46 10 48 5 50 2 Z',
+    kindle: 'M50 58 C28 42 22 28 30 18 C37 10 48 13 50 22 C52 13 63 10 70 18 C78 28 72 42 50 58 Z M50 20 C54 27 58 30 56 37 C54 43 46 43 44 37 C42 30 46 27 50 20 Z',
+    emberfox: 'M26 6 L44 20 L56 20 L74 6 L72 34 L50 60 L28 34 Z M38 32 L46 32 L42 38 Z M54 32 L62 32 L58 38 Z',
+    thornprick: 'M50 2 L58 34 L84 22 L62 42 L78 58 L50 48 L22 58 L38 42 L16 22 L42 34 Z',
+    briar: 'M14 58 C8 36 24 20 38 28 C40 14 60 14 62 28 C76 20 92 36 86 58 Z M34 44 L40 34 L44 46 Z M58 44 L64 32 L68 46 Z',
+    vine: 'M24 60 C24 34 44 44 44 28 C44 14 62 12 66 24 C69 33 60 38 56 32 M66 24 L82 10 L80 30 Z M44 28 L28 16 L30 34 Z',
+    grove: 'M46 62 L48 38 L34 48 L38 34 L24 34 L38 22 C30 8 44 2 50 10 C56 2 70 8 62 22 L76 34 L62 34 L66 48 L52 38 L54 62 Z',
+    sap: 'M50 4 C58 20 72 30 72 44 C72 56 62 62 50 62 C38 62 28 56 28 44 C28 30 42 20 50 4 Z M50 22 C55 30 60 35 58 42 C56 48 44 48 42 42 C40 35 45 30 50 22 Z',
+    moth: 'M48 26 C30 6 12 12 16 28 C19 40 36 40 46 36 L46 52 L50 60 L54 52 L54 36 C64 40 81 40 84 28 C88 12 70 6 52 26 Z',
+    splash: 'M8 44 C20 26 34 26 42 38 C48 16 68 10 82 22 C70 24 66 34 72 44 C60 34 48 40 44 52 C34 40 20 40 8 52 Z',
+    mist: 'M22 48 C10 48 8 32 20 28 C24 14 44 10 54 20 C68 12 84 22 80 36 C90 42 84 52 72 50 Z M26 58 H74 L68 62 H32 Z',
+    wave: 'M6 56 C18 30 36 34 46 22 C54 8 76 6 88 20 C76 20 70 30 76 42 C64 30 50 38 44 52 C34 40 18 42 6 56 Z M14 62 H86 L80 66 H20 Z',
+    leviathan: 'M10 52 C26 52 30 30 46 28 C60 26 62 12 78 8 L74 20 L88 16 L78 30 C86 44 76 58 60 54 C44 50 40 62 24 60 Z M70 24 a3 3 0 1 0 .1 0 Z',
+    spring: 'M50 60 V34 M50 34 C38 34 30 24 34 12 C44 16 50 24 50 34 C50 24 56 16 66 12 C70 24 62 34 50 34 M28 60 C36 52 44 58 50 54 C56 58 64 52 72 60 L72 64 H28 Z',
+    current: 'M10 22 H58 L48 12 L74 26 L48 40 L58 30 H10 Z M90 48 H42 L52 38 L26 52 L52 66 L42 56 H90 Z',
+    comet: 'M74 8 a13 13 0 1 0 .1 0 Z M64 18 L16 54 L30 52 L22 62 L46 40 Z M58 28 L24 62 L40 58 Z',
+    nova: 'M50 4 L58 24 L78 14 L66 32 L88 36 L68 44 L80 60 L58 50 L50 68 L42 50 L20 60 L32 44 L12 36 L34 32 L22 14 L42 24 Z',
+    wish: 'M62 6 a22 22 0 1 0 14 34 a26 26 0 1 1 -14 -34 Z M30 14 L34 26 L46 26 L36 34 L40 46 L30 38 L20 46 L24 34 L14 26 L26 26 Z',
+    eclipse: 'M50 8 a24 24 0 1 0 .1 0 Z M62 14 a20 20 0 1 0 .1 0 Z M14 32 L26 28 L20 40 Z M86 32 L74 28 L80 40 Z M50 58 L54 66 L46 66 Z',
+    lantern: 'M38 14 H62 L58 22 H42 Z M36 24 C30 38 36 50 50 52 C64 50 70 38 64 24 Z M44 56 H56 L52 64 H48 Z M50 30 L54 40 L50 48 L46 40 Z',
+    aurora: 'M12 62 C24 30 34 44 44 12 L54 12 C46 40 38 34 30 62 Z M40 62 C52 26 62 42 72 8 L82 10 C72 38 64 34 56 62 Z'
+  };
+  function artSvg(card) {
+    var sky = SUIT_SKY[card.suit];
+    var seed = 0;
+    for (var i = 0; i < card.id.length; i++) seed += card.id.charCodeAt(i) * (i + 3);
+    var dots = '';
+    for (var d = 0; d < 9; d++) {
+      var dx = (seed * (d + 7) * 37) % 96 + 2, dy = (seed * (d + 3) * 17) % 34 + 3;
+      dots += '<circle cx="' + dx + '" cy="' + dy + '" r="1.3" fill="#fff" opacity=".75"/>';
+    }
+    var hill = 44 + (seed % 9);
+    return '<svg viewBox="0 0 100 68" preserveAspectRatio="xMidYMid slice" aria-hidden="true">' +
+      '<defs><linearGradient id="sky-' + card.suit + '" x1="0" y1="0" x2="0" y2="1">' +
+      '<stop offset="0" stop-color="' + sky[0] + '"/><stop offset=".55" stop-color="' +
+      sky[1] + '"/><stop offset="1" stop-color="' + sky[2] + '"/></linearGradient></defs>' +
+      '<rect width="100" height="68" fill="url(#sky-' + card.suit + ')"/>' + dots +
+      '<circle cx="' + (18 + seed % 64) + '" cy="14" r="8" fill="#fff8dc" opacity=".9"/>' +
+      '<path d="M0 ' + hill + ' L26 ' + (hill - 13) + ' L48 ' + hill + ' L72 ' +
+        (hill - 16) + ' L100 ' + hill + ' V68 H0 Z" fill="rgba(8,10,34,.42)"/>' +
+      '<path d="' + EMBLEM[card.id] + '" fill="#fff6da" stroke="rgba(40,20,0,.55)" ' +
+        'stroke-width="1.6" style="filter:drop-shadow(0 2px 3px rgba(0,0,0,.5))"/>' +
+      '<path d="M0 62 C24 54 38 64 56 58 C74 52 88 60 100 56 V68 H0 Z" fill="rgba(5,6,24,.72)"/>' +
+      '</svg>';
+  }
+  // Five distinct duelist portraits, drawn the same way.
+  var FOE_ART = [
+    '<path d="M50 8 C66 8 76 24 74 42 L84 92 H16 L26 42 C24 24 34 8 50 8 Z" fill="#3a2410"/><circle cx="50" cy="38" r="17" fill="#ffd9a8"/><path d="M32 30 C40 16 60 16 68 30 L62 22 H38 Z" fill="#ffb35c"/><rect x="70" y="52" width="18" height="24" rx="5" fill="#ffcf7a" stroke="#8a4b12" stroke-width="3"/><circle cx="79" cy="64" r="5" fill="#fff3cf"/>',
+    '<path d="M50 6 L58 22 L76 12 L68 30 L86 30 L70 42 L80 92 H20 L30 42 L14 30 L32 30 L24 12 L42 22 Z" fill="#1e5c2e"/><circle cx="50" cy="44" r="17" fill="#f2d7b8"/><path d="M33 40 C36 24 64 24 67 40 C58 32 42 32 33 40 Z" fill="#2e7d32"/><circle cx="43" cy="45" r="2.4" fill="#123d1e"/><circle cx="57" cy="45" r="2.4" fill="#123d1e"/>',
+    '<path d="M14 30 C30 12 70 12 86 30 C72 38 28 38 14 30 Z" fill="#0a2a5e"/><rect x="36" y="10" width="28" height="16" rx="4" fill="#123a6e"/><path d="M24 44 H76 L84 92 H16 Z" fill="#123a6e"/><circle cx="50" cy="46" r="15" fill="#e8c39a"/><path d="M35 52 C38 72 44 80 50 84 C56 80 62 72 65 52 C58 60 42 60 35 52 Z" fill="#dfe9f5"/><circle cx="44" cy="45" r="2.4" fill="#0a2a5e"/><circle cx="56" cy="45" r="2.4" fill="#0a2a5e"/><circle cx="50" cy="18" r="4" fill="#ffd75e"/>',
+    '<path d="M34 4 C40 16 50 18 46 32 C44 42 34 44 28 36 C22 27 28 14 34 4 Z" fill="#ff7a3c"/><path d="M66 4 C72 16 82 18 78 32 C76 42 66 44 60 36 C54 27 60 14 66 4 Z" fill="#ffb35c"/><circle cx="36" cy="56" r="14" fill="#ffd9a8"/><circle cx="64" cy="56" r="14" fill="#f2c79a"/><path d="M16 92 C20 72 44 70 50 80 C56 70 80 72 84 92 Z" fill="#5e1a08"/>',
+    '<path d="M50 2 L58 20 L78 8 L68 28 L88 28 L70 40 L78 92 H22 L30 40 L12 28 L32 28 L22 8 L42 20 Z" fill="#274b73"/><circle cx="50" cy="46" r="17" fill="#ffe3c2"/><path d="M32 42 C36 24 64 24 68 42 C58 32 42 32 32 42 Z" fill="#7ee8c7"/><circle cx="43" cy="47" r="2.4" fill="#173a5e"/><circle cx="57" cy="47" r="2.4" fill="#173a5e"/><path d="M44 58 C48 61 52 61 56 58" stroke="#b96a4a" stroke-width="2.4" fill="none"/>'
+  ];
   function cardEl(card, opts) {
     opts = opts || {};
     var suit = L.SUITS[card.suit];
     var el = document.createElement('div');
-    el.className = 'card' + (opts.small ? ' small' : '') +
+    el.className = 'card rarity-' + card.cost + (opts.small ? ' small' : '') +
       (opts.queued ? ' queued' : '') + (opts.dim ? ' unaffordable' : '');
     var stats = '';
-    if (card.atk) stats += '<span class="atk">ATK ' + card.atk + '</span>';
-    if (card.guard) stats += '<span class="grd">GRD ' + card.guard + '</span>';
-    if (card.heal) stats += '<span class="hel">+HP ' + card.heal + '</span>';
-    if (card.draw) stats += '<span class="drw">DRAW ' + card.draw + '</span>';
+    if (card.atk) stats += '<span class="atk">&#9876; ATK ' + card.atk + '</span>';
+    if (card.guard) stats += '<span class="grd">&#128737; GRD ' + card.guard + '</span>';
+    if (card.heal) stats += '<span class="hel">&#10084; +' + card.heal + ' HP</span>';
+    if (card.draw) stats += '<span class="drw">&#10022; DRAW ' + card.draw + '</span>';
     el.innerHTML =
       '<div class="cost">' + card.cost + '</div>' +
       (opts.order ? '<div class="order">' + opts.order + '</div>' : '') +
       '<div class="suitband" style="background:' + SUIT_BG[card.suit] + '">' +
-        suit.glyph + ' ' + suit.name.toUpperCase() + '</div>' +
-      '<div class="art" style="background:' + SUIT_BG[card.suit] + '">' +
-        suit.glyph + '</div>' +
+        suit.glyph + ' ' + suit.name.toUpperCase() +
+        (card.cost === 3 ? ' &#9733;' : '') + '</div>' +
+      '<div class="art">' + artSvg(card) + '</div>' +
       '<div class="cname">' + card.name + '</div>' +
       '<div class="stats">' + stats + '</div>' +
       '<div class="ctext">' + card.text + '</div>';
@@ -136,6 +199,7 @@
     S = {
       duel: 0, score: 0, playerHp: 56, playerMaxHp: 56,
       deckIds: L.START_DECK.slice(), bonusesEarned: 0, turns: 0,
+      momentum: 0, foeMomentum: 0, lastPlayerAtk: 0, bestChain: 0,
       best: storedBest()
     };
     startDuel(0);
@@ -143,6 +207,7 @@
   function startDuel(idx) {
     var foe = L.FOES[idx];
     S.duel = idx; S.turn = 0; S.queue = []; S.lastPlayerSuits = [];
+    S.momentum = 0; S.foeMomentum = 0; S.lastPlayerAtk = 0;
     S.playerGuard = 0; S.foeGuard = 0;
     S.foeHp = foe.hp; S.foeMaxHp = foe.hp;
     S.deck = L.shuffled(S.deckIds, rng); S.discard = [];
@@ -170,7 +235,11 @@
     var hand = S.foeHand.map(function (id) { return L.BY_ID[id]; });
     S.foePlan = L.chooseFoeLine(hand, foeEnergy(), {
       lastPlayerSuits: S.lastPlayerSuits, smarts: foe.smarts,
-      foeHp: S.foeHp, foeMaxHp: S.foeMaxHp, playerHp: S.playerHp
+      foeHp: S.foeHp, foeMaxHp: S.foeMaxHp, playerHp: S.playerHp,
+      momentum: S.foeMomentum, expectedPlayerAtk: S.lastPlayerAtk,
+      // The foe plans before you queue, so it values First Strike
+      // against the lead suit you showed last turn -- its best read.
+      playerLeadSuit: S.lastPlayerSuits[0] || null
     }, rng);
     S.intentSuit = S.foePlan.length ? hand[S.foePlan[0]].suit : 'star';
   }
@@ -201,6 +270,8 @@
     $('foe-portrait').style.background =
       'radial-gradient(circle at 50% 32%,#fff6da,' + foe.hue + ' 58%,#1a1440)';
     $('foe-portrait').style.borderColor = foe.hue;
+    $('foe-face').innerHTML = '<svg viewBox="0 0 100 96" aria-hidden="true">' +
+      FOE_ART[S.duel] + '</svg>';
     $('foe-hpfill').style.width = (100 * S.foeHp / S.foeMaxHp) + '%';
     $('foe-hptext').textContent = 'FOE LIFE ' + S.foeHp + ' / ' + S.foeMaxHp;
     $('player-hpfill').style.width = (100 * S.playerHp / S.playerMaxHp) + '%';
@@ -209,10 +280,13 @@
     $('discard-count').textContent = S.discard.length;
     $('turn-label').textContent = 'Turn ' + (S.turn + 1) +
       ' · foe energy ' + foeEnergy();
-    $('streak').textContent = S.bonusesEarned
-      ? S.bonusesEarned + ' line bonus' + (S.bonusesEarned > 1 ? 'es' : '') +
-        ' earned this run — keep the shapes coming.'
-      : 'No line bonuses yet — shape your line!';
+    $('streak').innerHTML = '<span class="momentum">MOMENTUM ' +
+      '\u25C6'.repeat(S.momentum) + '\u25C7'.repeat(3 - S.momentum) +
+      (S.momentum ? ' +' + (S.momentum * 2) + ' atk if this line earns a bonus'
+                  : ' — earn a bonus to start the chain') + '</span><br>' +
+      (S.bonusesEarned
+        ? S.bonusesEarned + ' line bonuses earned this run.'
+        : 'No line bonuses yet — shape your line!');
 
     var intent = L.SUITS[S.intentSuit];
     $('intent-suit').textContent = intent.glyph;
@@ -253,21 +327,35 @@
       '\u25CF'.repeat(Math.max(0, energy - spent)) +
       '\u25CB'.repeat(Math.min(energy, spent));
     $('energy-text').textContent = (energy - spent) + ' / ' + energy;
-    var prev = L.scoreLine(qc, S.intentSuit);
+    var prev = L.scoreLine(qc, S.intentSuit, S.momentum);
+    var chipNames = ['Rising', 'Falling', 'Flush', 'Three Skies',
+                     'First Strike', 'Momentum'];
+    var chips = chipNames.map(function (n) {
+      var lit = prev.bonuses.some(function (b) { return b.name.indexOf(n) >= 0; });
+      return '<span class="chip' + (lit ? ' lit' : '') + '">' + n + '</span>';
+    }).join('');
     if (!qc.length) {
-      $('preview-body').innerHTML =
-        'Queue up to 3 cards.<br><span class="bonus">Rising Line</span> costs 1-2-3: +6 atk<br>' +
-        '<span class="bonus">Flush</span> one suit x3: +6 atk<br>' +
-        '<span class="bonus">First Strike</span> lead beats intent: +4';
+      $('preview-body').innerHTML = '<div class="chips">' + chips + '</div>' +
+        'Queue 3 cards in striking order.<br>Rising 1-2-3 &middot; Flush one suit<br>' +
+        'lead beats intent = First Strike<br>chain bonuses for Momentum.';
     } else {
-      var lines = ['ATK ' + prev.atk + ' attack &middot; GRD ' + prev.guard +
-        ' guard' + (prev.heal ? ' &middot; MEND ' + prev.heal : '') +
-        (prev.draw ? ' &middot; DRAW ' + prev.draw : '')];
-      prev.bonuses.forEach(function (b) {
-        lines.push('<span class="bonus">' + b.name + '</span> ' + b.detail);
+      var lines = ['<div class="chips">' + chips + '</div>',
+        '<b class="totals">&#9876; ' + prev.atk + ' ATK &middot; ' +
+        prev.guard + ' GRD</b>' +
+        (prev.heal ? ' <span class="bonus">+' + prev.heal + 'HP</span>' : '') +
+        (prev.draw ? ' &middot; <span class="bonus">DRAW ' + prev.draw + '</span>' : '')];
+      var short = prev.bonuses.map(function (b) {
+        return '<span class="bonus">' + b.name + '</span>';
       });
+      for (var bi = 0; bi < short.length; bi += 2) {
+        lines.push(short.slice(bi, bi + 2).join(' &middot; '));
+      }
       if (qc.length < 3) lines.push('Add ' + (3 - qc.length) +
-        ' more for shape bonuses.');
+        ' more for shape bonuses.' +
+        (S.momentum && !prev.shapeBonuses
+          ? ' <span class="warn">Releasing now breaks Momentum!</span>' : ''));
+      else if (!prev.shapeBonuses) lines.push(
+        '<span class="warn">No bonus — Momentum chain breaks!</span>');
       $('preview-body').innerHTML = lines.join('<br>');
     }
 
@@ -325,12 +413,17 @@
     var r = L.resolveExchange(pCards, fCards, {
       playerHp: S.playerHp, playerMaxHp: S.playerMaxHp,
       foeHp: S.foeHp, foeMaxHp: S.foeMaxHp,
-      playerGuard: S.playerGuard, foeGuard: S.foeGuard
+      playerGuard: S.playerGuard, foeGuard: S.foeGuard,
+      momentum: S.momentum, foeMomentum: S.foeMomentum
     });
     S.playerGuard = 0; S.foeGuard = 0;
     S.playerHp = r.playerHp; S.foeHp = r.foeHp;
     S.score += r.scoreGain;
-    S.bonusesEarned += r.player.bonuses.length;
+    S.bonusesEarned += r.player.shapeBonuses;
+    S.momentum = hold ? 0 : r.player.nextMomentum;
+    S.foeMomentum = r.foe.nextMomentum;
+    S.bestChain = Math.max(S.bestChain, S.momentum);
+    S.lastPlayerAtk = r.player.atk;
     S.turns++;
 
     var names = pCards.map(function (c) { return c.name; }).join(' \u2192 ') || 'a held breath';
@@ -379,11 +472,11 @@
     var pool = L.shuffled(L.CARDS.map(function (c) { return c.id; })
       .filter(function (id) { return L.BY_ID[id].cost >= 2; }), rng);
     var picks = pool.slice(0, 3);
-    S.playerHp = Math.min(S.playerMaxHp, S.playerHp + 16);
+    S.playerHp = Math.min(S.playerMaxHp, S.playerHp + 18);
     showOverlay(
       '<div class="kicker">' + foe.title.toUpperCase() + ' — WON</div>' +
       '<h1 class="title" style="font-size:64px">The line <span class="ember">holds.</span></h1>' +
-      '<div class="tagline">' + foe.name + ' bows out. You mend +16 life (now ' +
+      '<div class="tagline">' + foe.name + ' bows out. You mend +18 life (now ' +
         S.playerHp + ' / ' + S.playerMaxHp + '). Score ' + S.score +
         '.<br>Take one card into your deck for the next duel:</div>' +
       '<div class="reward-row" id="reward-row"></div>' +
@@ -410,18 +503,24 @@
       '<div class="end-stat"><div class="v">' + S.score + '</div><div class="k">FINAL SCORE</div></div>' +
       '<div class="end-stat"><div class="v">' + (S.duel + 1) + ' / 5</div><div class="k">DUELS REACHED</div></div>' +
       '<div class="end-stat"><div class="v">' + S.bonusesEarned + '</div><div class="k">LINE BONUSES</div></div>' +
+      '<div class="end-stat"><div class="v">' + (S.bestChain || 0) + ' / 3</div><div class="k">BEST MOMENTUM</div></div>' +
       '<div class="end-stat"><div class="v">' + S.best + '</div><div class="k">BEST SCORE</div></div></div>';
   }
   function runWon() {
     sfx.win();
     showOverlay(
-      '<div class="kicker">ALL FIVE DUELISTS BEATEN</div>' +
-      '<h1 class="title">VICTORY</h1>' +
+      '<div class="kicker">&#9733; ALL FIVE DUELISTS BEATEN &#9733;</div>' +
+      '<h1 class="title victory-title">VICTORY</h1>' +
+      '<div class="fan fan-small" id="win-fan"></div>' +
       '<div class="tagline">Aurora lowers her lantern. The sky writes your line in light:<br>' +
       'order, read and answered, all the way up.</div>' + endStats() +
       '<button class="big-btn" id="again">DUEL AGAIN</button>' +
       '<div class="keys">Enter — play again &middot; M — mute</div>');
     $('again').onclick = function () { hideOverlay(); newRun(); };
+    ['thornprick', 'vine', 'grove'].forEach(function (id, i) {
+      $('win-fan').appendChild(cardEl(L.BY_ID[id],
+        { small: true, queued: true, order: i + 1 }));
+    });
     render();
   }
   function runLost() {
@@ -429,7 +528,8 @@
     showOverlay(
       '<div class="kicker">YOUR LIFE REACHES ZERO IN ' +
         L.FOES[S.duel].title.toUpperCase() + '</div>' +
-      '<h1 class="title">DEFEAT</h1>' +
+      '<h1 class="title defeat-title">DEFEAT</h1>' +
+      '<div class="broken-line"><span>1</span><i></i><span>2</span><i class="snapped"></i><span class="dim">3</span></div>' +
       '<div class="tagline">' + L.FOES[S.duel].name +
       ' read your line one turn too well.<br>Change the shape — rising, falling, flush — and the sky answers differently.</div>' +
       endStats() +
@@ -456,19 +556,24 @@
       '<div class="tagline">Queue three cards in a line. Shape it, lead it, ' +
       'and out-read five sky duelists who learn your lines.</div>' +
       fanCards() +
+      '<div class="ladder">' + L.FOES.map(function (f, i) {
+        return '<span class="rung" style="border-color:' + f.hue + '">' +
+          (i + 1) + ' &middot; ' + f.name.split(',')[0] + '</span>';
+      }).join('<span class="rung-arrow">&#8594;</span>') + '</div>' +
       '<div class="features">' +
       '<div class="feature"><b>SHAPE THE LINE</b><br>Rising costs 1-2-3, a falling ' +
       'guard wall, a one-suit flush, three skies — the order you click is the combo.</div>' +
       '<div class="feature"><b>READ THE INTENT</b><br>Both hands lie face up and the ' +
       'foe telegraphs its lead suit. Beat it with yours for First Strike.</div>' +
-      '<div class="feature"><b>THEY READ YOU BACK</b><br>Each foe counters the line ' +
-      'you played last turn. Win five duels, draft a card after each, keep your life.</div>' +
+      '<div class="feature"><b>CHAIN THE MOMENTUM</b><br>Bonus lines back to back ' +
+      'build Momentum (+2 attack a stack, max 3) — but foes counter your last ' +
+      'line, so never repeat a shape. Draft a card after each win.</div>' +
       '</div>' +
       '<button class="big-btn" id="start">BEGIN THE DUELS</button>' +
       '<div class="keys">Mouse or keys 1-7 queue cards &middot; Enter releases the line ' +
       '&middot; Backspace undo &middot; H help &middot; M mute</div>');
     var fan = $('fan');
-    ['pyre', 'grove', 'leviathan', 'nova'].forEach(function (id) {
+    ['emberfox', 'pyre', 'grove', 'leviathan', 'nova'].forEach(function (id) {
       fan.appendChild(cardEl(L.BY_ID[id], {}));
     });
     $('start').onclick = function () { sfx.bonus(); hideOverlay(); newRun(); };
@@ -486,10 +591,13 @@
       '(costs ascend) +6 attack. Falling Line (costs descend) +7 guard. Flush ' +
       '(3 of one suit) +6 attack, +2 mend. Three Skies (all suits differ) draw 1. ' +
       'First Strike: your lead suit beats the foe intent — Ember beats Thorn, ' +
-      'Thorn beats Tide, Tide beats Ember, Star beats all — +4 attack and halves foe guard.</div>' +
+      'Thorn beats Tide, Tide beats Ember, Star beats all — +4 attack and halves foe guard. ' +
+      'Momentum: a bonus line feeds the chain (+1 stack, max 3); each stack carried ' +
+      'into your next bonus line adds +2 attack. A bonus-free line or holding breaks it. ' +
+      'If both duelists fall in one exchange, the foe falls first and you take the duel.</div>' +
       '<div class="feature" style="width:760px"><b>THE GAUNTLET</b> — five duelists, ' +
-      'each smarter, tougher and richer in energy. They counter your previous line, ' +
-      'so vary your shapes. After each win: mend 16 and draft 1 of 3 cards. ' +
+      'each smarter and tougher (the Pyre Twins burn hotter). They counter your previous line, ' +
+      'so vary your shapes. After each win: mend 18 and draft 1 of 3 cards. ' +
       'Beat Aurora to win; fall to zero life and the run ends.</div></div>' +
       '<button class="big-btn" id="close-help">BACK TO THE TABLE</button>');
     $('close-help').onclick = function () {
@@ -505,22 +613,22 @@
       // Mid-duel vs Captain Undertow, a Rising Line half-queued.
       S.duel = 2; S.score = 1240; S.bonusesEarned = 5; S.turns = 9;
       startDuel(2);
-      S.playerHp = 31; S.foeHp = 27; S.turn = 2;
-      S.hand = ['spark', 'flare', 'pyre', 'briar', 'comet', 'spring'];
+      S.playerHp = 31; S.foeHp = 27; S.turn = 2; S.momentum = 2; S.bestChain = 2;
+      S.hand = ['thornprick', 'vine', 'grove', 'comet', 'spring', 'emberfox'];
       S.foeHand = ['splash', 'wave', 'mist', 'leviathan', 'current'];
-      S.intentSuit = 'tide'; S.queue = [0, 1];
+      S.intentSuit = 'tide'; S.queue = [0, 1, 2];
       S.deck = S.deck.slice(0, 9); S.discard = ['cinder', 'mist', 'sap'];
-      log('Your line is rising: Spark Dart \u2192 Flare Lance \u2192 ?  ' +
-        'Lead Ember is read by Tide — finish the shape or change the lead.');
+      log('Rising Thorn Flush leads into Tide: First Strike + Momentum x2. ' +
+        'Release the line — but Captain Undertow is already reading it.');
       render(); return;
     }
     if (shot === 'win') {
-      S.duel = 4; S.score = 4860; S.bonusesEarned = 17; S.playerHp = 23;
+      S.duel = 4; S.score = 4860; S.bonusesEarned = 17; S.playerHp = 23; S.bestChain = 3;
       S.foeHp = 0; S.foeMaxHp = L.FOES[4].hp; S.turn = 6; runWon();
       log('Aurora bows. The final line still glows over the table.'); return;
     }
     if (shot === 'loss') {
-      S.duel = 3; S.score = 2180; S.bonusesEarned = 8; S.playerHp = 0; S.foeHp = 18; S.foeMaxHp = L.FOES[3].hp;
+      S.duel = 3; S.score = 2180; S.bonusesEarned = 8; S.playerHp = 0; S.bestChain = 2; S.foeHp = 18; S.foeMaxHp = L.FOES[3].hp;
       S.turn = 4; runLost();
       log('The Pyre Twins read your last line and answer it in full.'); return;
     }

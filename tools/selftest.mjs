@@ -60,6 +60,20 @@ ok(!L.legalLine([], 5) && !L.legalLine([C('spark'), C('cinder'), C('moth'), C('s
 ok(L.energyFor(0, 0) === 3 && L.energyFor(4, 0) === 7 && L.energyFor(9, 2) === 9,
   'energy curve caps');
 
+// --- momentum chain ---
+{
+  const fed = L.scoreLine([C('thornprick'), C('vine'), C('grove')], 'tide', 2);
+  ok(fed.bonuses.some((b) => b.name === 'Momentum x2'), 'momentum pays into a bonus line');
+  ok(fed.atk === 3 + 6 + 8 + 6 + 6 + 4 + 4, 'rising+flush+first+momentum sums, got ' + fed.atk);
+  ok(fed.nextMomentum === 3, 'chain grows to cap');
+  const starved = L.scoreLine([C('spark'), C('briar')], 'tide', 2);
+  ok(starved.shapeBonuses === 0 && starved.nextMomentum === 0,
+    'bonus-free line breaks the chain and momentum does not pay');
+  ok(L.scoreLine([C('splash')], 'ember', 3).nextMomentum === 3, 'chain caps at 3');
+  ok(L.scoreLine([C('splash')], 'ember', 9).atk ===
+     L.scoreLine([C('splash')], 'ember', 3).atk, 'momentum input clamped');
+}
+
 // --- exchange resolution ---
 const ex = L.resolveExchange([C('splash'), C('wave')], [C('spark'), C('cinder')],
   { playerHp: 40, playerMaxHp: 40, foeHp: 26, foeMaxHp: 26 });
@@ -108,7 +122,7 @@ function simulateRun(seed) {
   let playerHp = 56; const deckIds = L.START_DECK.slice();
   for (let duel = 0; duel < 5; duel++) {
     const foe = L.FOES[duel];
-    let foeHp = foe.hp, turn = 0, lastSuits = [];
+    let foeHp = foe.hp, turn = 0, lastSuits = [], momentum = 0, foeMomentum = 0, lastAtk = 0;
     let deck = L.shuffled(deckIds, r), discard = [], hand = [];
     let fdeck = L.shuffled(foe.deck, r), fdiscard = [], fhand = [];
     const draw = (h, d, x, n) => {
@@ -121,7 +135,7 @@ function simulateRun(seed) {
     let guard = 0;
     while (foeHp > 0 && playerHp > 0 && turn < 40) {
       const fline = L.chooseFoeLine(fhand.map(C), L.energyFor(turn, foe.energy),
-        { smarts: foe.smarts, lastPlayerSuits: lastSuits, foeHp, foeMaxHp: foe.hp, playerHp }, r);
+        { smarts: foe.smarts, lastPlayerSuits: lastSuits, foeHp, foeMaxHp: foe.hp, playerHp, momentum: foeMomentum, expectedPlayerAtk: lastAtk, playerLeadSuit: lastSuits[0] || null }, r);
       const intent = fline.length ? C(fhand[fline[0]]).suit : 'star';
       // greedy player: best legal line by the same scoring the UI previews
       let best = [], bestVal = -1;
@@ -129,7 +143,7 @@ function simulateRun(seed) {
       const consider = (idxs) => {
         const cards = idxs.map((i) => hc[i]);
         if (!L.legalLine(cards, energy)) return;
-        const s = L.scoreLine(cards, intent);
+        const s = L.scoreLine(cards, intent, momentum);
         const v = s.atk * 1.2 + s.guard * 1.0 + s.heal * (playerHp < 24 ? 1.6 : 1.0) + s.draw * 2;
         if (v > bestVal) { bestVal = v; best = idxs; }
       };
@@ -141,8 +155,9 @@ function simulateRun(seed) {
           if (j !== i && k !== i && k !== j) consider([i, j, k]);
       const res = L.resolveExchange(best.map((i) => hc[i]),
         fline.map((i) => C(fhand[i])),
-        { playerHp, playerMaxHp: 56, foeHp, foeMaxHp: foe.hp, playerGuard: guard });
+        { playerHp, playerMaxHp: 56, foeHp, foeMaxHp: foe.hp, playerGuard: guard, momentum, foeMomentum });
       guard = 0; playerHp = res.playerHp; foeHp = res.foeHp;
+      momentum = res.player.nextMomentum; foeMomentum = res.foe.nextMomentum; lastAtk = res.player.atk;
       lastSuits = best.map((i) => hc[i].suit);
       best.slice().sort((a, b) => b - a).forEach((i) => discard.push(hand.splice(i, 1)[0]));
       fline.slice().sort((a, b) => b - a).forEach((i) => fdiscard.push(fhand.splice(i, 1)[0]));
@@ -152,7 +167,7 @@ function simulateRun(seed) {
       turn++;
     }
     if (playerHp <= 0) return { won: false, duel };
-    playerHp = Math.min(56, playerHp + 16);
+    playerHp = Math.min(56, playerHp + 18);
     const reward = L.shuffled(L.CARDS.filter((c) => c.cost >= 2).map((c) => c.id), r)
       .slice(0, 3).sort((a, b) => (L.BY_ID[b].atk + L.BY_ID[b].guard) -
         (L.BY_ID[a].atk + L.BY_ID[a].guard))[0]; // player drafts the best of 3

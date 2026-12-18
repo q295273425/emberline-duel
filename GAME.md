@@ -11,13 +11,21 @@ Both hands are face up — this is an open-information mind game, not a
 draw-luck game. The foe AI enumerates every legal line, values attack,
 guard, mend and draw, adds a counter-reading bonus for leading with a
 suit that beats the suit you led with last turn, turtles when hurt and
-takes lethal. Difficulty is five duelists with rising life, energy and
-AI sharpness (early foes mix noise into their choices). Between duels
-you mend 16 and draft one of three cards, so your deck — and the shapes it
+takes lethal. Difficulty is five duelists with rising life and AI
+sharpness (early foes mix noise into their choices; the Pyre Twins
+also burn with +1 energy). Between duels
+you mend 18 and draft one of three cards, so your deck — and the shapes it
 can write — grows across the run. Life carries over; score rewards
 damage, shape bonuses and first strikes.
 
+Momentum chains the shapes together: a bonus line feeds a stack
+(max 3), each stack carried into the next bonus line adds +2 attack,
+and a bonus-free line breaks the chain. Both sides chain it, and the
+foe AI also walls up in proportion to how hard your last line hit.
+
 Balance is checked, not hoped for: `tools/selftest.mjs` simulates 200
-full runs of a greedy player against the real AI and asserts the game
-is winnable but not a walkover, alongside unit checks that the same
-three cards in a different order produce a different outcome.
+full runs of a greedy player against the real AI (106 wins at the
+latest check) and asserts the game is winnable but not a walkover,
+alongside unit checks that the same three cards in a different order
+produce a different outcome and that Momentum pays, caps and breaks
+as designed.

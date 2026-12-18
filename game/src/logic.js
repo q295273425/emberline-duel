@@ -7,6 +7,9 @@
 //   Falling Line costs strictly descend     -> each step guards harder
 //   Flush        three cards of one suit    -> a burst of bonus damage
 //   First Strike your lead suit beats the foe's telegraphed intent suit
+//   Momentum     chain bonus lines turn after turn: each stack you carry
+//                into a bonus line adds +2 attack; a bonus-free line
+//                (or holding) breaks the chain back to zero.
 // Both hands are face up. The foe reads the line you played last turn
 // and answers it, so a line that won once will be countered next turn.
 (function (root) {
@@ -75,7 +78,7 @@
       energy: 1, smarts: 0.85, hue: '#ff7a3c',
       deck: ['spark','flare','pyre','kindle','emberfox','flare','cinder','kindle','comet','wave','grove','nova','spark'],
       taunt: 'We finish each other\u2019s lines. Yours too.' },
-    { name: 'Aurora, Last Duelist', title: 'Duel 5 · The Sky Opens', hp: 36,
+    { name: 'Aurora, Last Duelist', title: 'Duel 5 · The Sky Opens', hp: 33,
       energy: 0, smarts: 0.92, hue: '#ffd75e',
       deck: ['comet','nova','eclipse','aurora','wish','leviathan','pyre','grove','flare','wave','vine','aurora','wish','lantern'],
       taunt: 'Show me a line the sky has never seen.' }
@@ -109,8 +112,11 @@
   }
 
   // Score one queued line. intentSuit is the suit the other side leads
-  // with (telegraphed). Returns totals plus the named bonuses earned.
-  function scoreLine(cards, intentSuit) {
+  // with (telegraphed). momentum is the chain carried into this line
+  // (0..3): it only pays if this line itself earns a shape/first-strike
+  // bonus, so the chain must be fed every turn. Returns totals plus
+  // the named bonuses earned and how many of them feed the chain.
+  function scoreLine(cards, intentSuit, momentum) {
     var atk = 0, guard = 0, heal = 0, draw = 0, cost = 0;
     cards.forEach(function (c) {
       atk += c.atk; guard += c.guard; heal += c.heal;
@@ -135,8 +141,17 @@
       atk += 4;
       bonuses.push({ name: 'First Strike', detail: 'lead suit beats intent, +4 attack' });
     }
+    var shapeBonuses = bonuses.length;
+    var stacks = Math.max(0, Math.min(3, momentum || 0));
+    if (shapeBonuses > 0 && stacks > 0) {
+      atk += stacks * 2;
+      bonuses.push({ name: 'Momentum x' + stacks,
+                     detail: 'chain held, +' + (stacks * 2) + ' attack' });
+    }
     return { atk: atk, guard: guard, heal: heal, draw: draw, cost: cost,
-             bonuses: bonuses, firstStrike: firstStrike };
+             bonuses: bonuses, firstStrike: firstStrike,
+             shapeBonuses: shapeBonuses,
+             nextMomentum: shapeBonuses > 0 ? Math.min(3, stacks + 1) : 0 };
   }
 
   function legalLine(cards, energy) {
@@ -156,8 +171,19 @@
     function consider(idxs) {
       var cards = idxs.map(function (i) { return hand[i]; });
       if (!legalLine(cards, energy)) return;
-      var s = scoreLine(cards, ctx.playerLeadSuit || null);
+      var s = scoreLine(cards, ctx.playerLeadSuit || null, ctx.momentum || 0);
       var value = s.atk * 1.15 + s.guard * 0.8 + s.heal * 1.0 + s.draw * 2.2;
+      // Its own First Strike also halves your guard: worth more than
+      // the +4 already counted. And guard is worth more the harder
+      // you hit last turn (expectedPlayerAtk), so a foe facing a hot
+      // line walls up instead of racing.
+      if (s.firstStrike) value += 3;
+      if (ctx.expectedPlayerAtk) {
+        value += Math.min(s.guard, ctx.expectedPlayerAtk) *
+                 Math.min(0.9, ctx.expectedPlayerAtk / 18);
+      }
+      // Feeding its own chain keeps next turn's Momentum alive.
+      if (s.shapeBonuses > 0) value += 1.5 + (ctx.momentum || 0);
       // Reading you: lead with a suit that beats the suit you led with
       // last turn, and punish a repeated flush suit.
       if (ctx.lastPlayerSuits && ctx.lastPlayerSuits.length) {
@@ -183,9 +209,14 @@
 
   // Resolve one exchange. Both lines were queued blind to each other's
   // exact cards but knowing the telegraphed lead suits (intents).
+  // Simultaneous KO: if both sides fall in the same exchange the
+  // duelist who was challenged (the foe) falls first, so the player
+  // takes the duel -- the table checks foeHp before playerHp.
   function resolveExchange(playerCards, foeCards, state) {
-    var p = scoreLine(playerCards, foeCards.length ? foeCards[0].suit : null);
-    var f = scoreLine(foeCards, playerCards.length ? playerCards[0].suit : null);
+    var p = scoreLine(playerCards, foeCards.length ? foeCards[0].suit : null,
+                      state.momentum || 0);
+    var f = scoreLine(foeCards, playerCards.length ? playerCards[0].suit : null,
+                      state.foeMomentum || 0);
     var pGuard = p.guard + (state.playerGuard || 0);
     var fGuard = f.guard + (state.foeGuard || 0);
     if (p.firstStrike) fGuard = Math.floor(fGuard / 2);

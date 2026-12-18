@@ -20,17 +20,27 @@ shape that won once gets countered, and you must keep rewriting your line.
 - **Shape bonuses:** Rising Line (+6 attack), Falling Line (+7 guard),
   one-suit Flush (+6 attack, +2 mend), Three Skies (draw 1) and
   First Strike (+4 attack, foe guard halved), all previewed live as you
-  queue, with the exact numbers before you commit.
+  queue, with the exact numbers before you commit. **Momentum:** bonus
+  lines chained turn after turn build stacks (max 3); each stack carried
+  into your next bonus line adds +2 attack, and a bonus-free line or
+  holding breaks the chain — so you must keep finding shapes while the
+  foe counters your last one. Foes chain Momentum too, wall up when
+  your last line hit hard, and value their own First Strike.
 - **A full run:** 56 life carried across all five duels, energy that
-  grows each turn, mend 16 and draft 1 of 3 cards into your deck after
+  grows each turn, mend 18 and draft 1 of 3 cards into your deck after
   every win, score for damage, bonuses and first strikes, a victory
   screen under the aurora and a defeat screen that tells you why.
 - **Controls:** mouse click (or keys 1-7) queues cards in striking order,
   Enter releases the line, Backspace undoes, Space holds for +3 guard
   and a draw, H help, M mute. Best score persists locally.
-- **Presentation:** aurora ribbons, drifting sky lanterns, floating isles
-  and a moon, all painted on canvas; every sound is synthesized with
-  WebAudio. Static files, zero network requests, no external assets.
+- **Presentation:** every one of the 24 cards carries its own drawn
+  SVG scene (ember fox, grove titan, leviathan, nova bloom, sky lantern
+  and friends) with gold-foil frames on the 3-cost cards, and each of
+  the five duelists has a distinct portrait. Aurora ribbons, drifting
+  sky lanterns, floating isles and a moon are painted on canvas; every
+  sound is synthesized with WebAudio. Static files, zero network
+  requests, no external assets. If both duelists fall in one exchange,
+  the foe falls first and you take the duel.
 
 Play locally: `node serve.ts` then open http://localhost:8080
 (or just open `game/index.html`).
